@@ -1,0 +1,45 @@
+# =============================================================================
+# .dockerignore — Day 06 Multi-Stage Dockerfile
+# Excludes files from Docker build context to speed up builds
+# and prevent secrets/junk from entering the image
+# =============================================================================
+
+# Dependencies — installed fresh inside Docker
+node_modules
+app/node_modules
+**/node_modules
+
+# Git
+.git
+.gitignore
+.github
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Tests & Dev files (not needed in image)
+app/tests
+coverage
+.nyc_output
+
+# Docker files themselves
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode
+.idea
+*.swp
+
+# Docs & README
+docs
+README.md
+*.md
+
+# CI
+.github

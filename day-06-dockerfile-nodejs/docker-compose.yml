@@ -1,0 +1,60 @@
+version: '3.9'
+
+# =============================================================================
+# docker-compose.yml — Day 06 Multi-Stage Dockerfile
+# Usage:
+#   docker compose up         # start
+#   docker compose up --build # rebuild image first
+#   docker compose down       # stop and remove containers
+# =============================================================================
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: release          # build only up to the final stage
+      args:
+        NODE_VERSION: "18"
+        ALPINE_VERSION: "3.18"
+    image: day06-nodejs:latest
+    container_name: day06-app
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - APP_VERSION=1.0.0
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    # Resource limits — prevent container from consuming all host memory
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: '0.5'
+
+  # ── Dev mode (mounts source, uses nodemon) ──────────────────────────────────
+  app-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: deps             # stop at deps stage (has devDeps + nodemon)
+    image: day06-nodejs:dev
+    container_name: day06-app-dev
+    ports:
+      - "3001:3000"
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+    volumes:
+      - ./app/src:/app/src     # live-reload: source changes reflected immediately
+      - ./app/public:/app/public
+    command: ["npx", "nodemon", "src/index.js"]
+    profiles:
+      - dev                    # only starts with: docker compose --profile dev up
